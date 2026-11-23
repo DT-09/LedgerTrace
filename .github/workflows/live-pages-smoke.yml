@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
-      - name: Wait for LedgerTrace homepage and preserved workbench
+      - name: Wait for Caseweft homepage and preserved workbench
         shell: bash
         run: |
           set -euo pipefail
@@ -25,10 +25,11 @@ jobs:
             if html="$(curl --connect-timeout 3 --max-time 5 -fsSL "$url" 2>/dev/null)"; then
               workbench="$(curl --connect-timeout 3 --max-time 8 -fsSL 'https://ledgertrace.pages.dev/workbench.html' 2>/dev/null || true)"
               archive="$(curl --connect-timeout 3 --max-time 8 -fsSL 'https://ledgertrace.pages.dev/assets/ledgertrace-cycle-archive.js' 2>/dev/null || true)"
-              if [[ "$html" == *"Blocked invoices need"* &&
-                    "$html" == *"Accounts Payable Exception Intelligence"* &&
-                    "$html" == *"MONTHLY AP EXCEPTION CONTROL / LOCAL-FIRST"* &&
-                    "$html" == *"SYNTHETIC RECORDS / INTERACTIVE"* &&
+              if [[ "$html" == *"Caseweft — AP exception evidence control"* &&
+                    "$html" == *"Resolve the case behind the"* &&
+                    "$html" == *"VENDOR-NEUTRAL CSV INPUT"* &&
+                    "$html" == *"SOURCE-LINKED FINDINGS"* &&
+                    "$html" == *"HUMAN REVIEW RETAINED"* &&
                     "$workbench" == *"AP Exception Evidence Workbench"* &&
                     "$workbench" == *"reviewPeriod"* &&
                     "$workbench" == *"Save encrypted cycle"* &&
@@ -53,8 +54,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mark="$(curl --connect-timeout 10 --max-time 20 -fsSL 'https://ledgertrace.pages.dev/assets/ledgertrace-mark.svg')"
-          [[ "$mark" == *"LedgerTrace mark"* ]]
+          mark="$(curl --connect-timeout 10 --max-time 20 -fsSL 'https://ledgertrace.pages.dev/assets/caseweft-monogram.svg')"
+          [[ "$mark" == *"Caseweft mark"* ]]
           theme="$(curl --connect-timeout 10 --max-time 20 -fsSL 'https://ledgertrace.pages.dev/assets/ledgertrace-theme.css')"
           [[ "$theme" == *"--lt-navy:#142F32"* ]]
           [[ "$theme" == *"--lt-blue:#2E7774"* ]]
@@ -65,7 +66,7 @@ jobs:
           [[ "$workbench" == *"reviewPeriod"* && "$workbench" == *"Save encrypted cycle"* ]]
           [[ "$core" == *"paymentExcessCandidate"* ]]
           [[ "$core" == *"currencyUnresolved"* ]]
-          echo "Brand asset, shared theme and recovery engine are reachable."
+          echo "Caseweft brand asset, shared theme and recovery engine are reachable."
 
       - name: Verify current sitemap excludes retired claims
         shell: bash
