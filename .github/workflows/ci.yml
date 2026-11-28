@@ -21,8 +21,12 @@ jobs:
           node-version: 20
       - name: Check recovery engine syntax
         run: node --check recovery-core.js
+      - name: Check statement reconciliation engine syntax
+        run: node --check statement-reconciliation-core.js
       - name: Run reconciliation regression tests
         run: node tests/recovery-core.test.js
+      - name: Test supplier statement to AP ledger reconciliation
+        run: node tests/statement-reconciliation.test.js
       - name: Test encrypted monthly cycle archives
         run: node tests/cycle-archive.test.js
       - name: Check inline scripts and evidence guards

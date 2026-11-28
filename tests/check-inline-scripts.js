@@ -1,7 +1,12 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('workbench.html', 'utf8');
+const statementHtml = fs.readFileSync('statement-reconciliation.html', 'utf8');
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(match => !/\bsrc\s*=/.test(match[1]) && !/\btype\s*=\s*["']application\/ld\+json["']/i.test(match[1]));
+const statementInlineScripts = [...statementHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(match => !/\bsrc\s*=/.test(match[1]) && !/\btype\s*=\s*["']application\/ld\+json["']/i.test(match[1]));
+if (statementInlineScripts.length < 1) throw new Error('Expected statement reconciliation application script');
+statementInlineScripts.forEach((match, index) => new vm.Script(match[2], { filename: 'statement-reconciliation-' + index + '.js' }));
+if (!statementHtml.includes('<script src="./statement-reconciliation-core.js"></script>')) throw new Error('Statement reconciliation engine is not loaded by statement-reconciliation.html');
 if (inlineScripts.length < 2) throw new Error('Expected both primary and recovery inline script blocks');
 inlineScripts.forEach((match, index) => {
   const id = (match[1].match(/\bid="([^"]+)"/) || [])[1] || 'primary-inline-script';
