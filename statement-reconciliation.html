@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171916">
+<title>Supplier Statement Reconciliation | Caseweft</title>
+<meta name="description" content="Compare supplier statement transactions with an AP ledger. Trace exact matches, differences and unresolved entries to their original CSV rows.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://ledgertrace.pages.dev/statement-reconciliation.html">
+<link rel="icon" type="image/svg+xml" href="/assets/caseweft-monogram.svg">
+<style>
+:root{--ink:#171916;--deep:#10120f;--paper:#f2efe8;--white:#fbfaf6;--muted:#707168;--line:#d8d3c7;--olive:#777d61;--copper:#c88755;--red:#a94e40;--green:#526b50;--sand:#e8e1d5;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.65 var(--sans)}a{color:inherit}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1220px,calc(100% - 40px));margin:auto}
+.header{height:68px;position:sticky;top:0;z-index:10;background:#f2efe8ed;backdrop-filter:blur(15px);border-bottom:1px solid var(--line)}.head{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.15em;font-size:13px}.mark{width:28px;height:28px;border:1px solid var(--olive);display:grid;place-items:center;color:var(--olive);font:600 13px var(--mono);transform:rotate(45deg)}.mark span{transform:rotate(-45deg)}.nav{display:flex;align-items:center;gap:20px}.nav a{font:10px var(--mono);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;color:var(--muted)}.nav a:hover{color:var(--ink)}
+.hero{background:var(--ink);color:#f8f5ee;padding:52px 0 46px}.eyebrow,.kicker,.micro{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase}.eyebrow{color:#d3b08d}.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:end}.hero h1{font-size:clamp(36px,5.4vw,64px);line-height:.99;letter-spacing:-.065em;margin:18px 0 16px;max-width:760px}.hero h1 em{color:#d9b48e;font-style:normal}.hero p{max-width:700px;color:#d3d2c9;margin:0;font-size:15px}.hero-note{border-left:1px solid #c88755;padding:6px 0 6px 18px;color:#d3d2c9;font-size:12px}.hero-note b{display:block;color:#f1c69a;font:10px var(--mono);letter-spacing:.08em;margin-bottom:8px}.hero-note ul{padding-left:17px;margin:0}.hero-note li{margin:4px 0}
+.main{padding:34px 0 80px}.notice{border:1px solid #d4c6ae;background:#eee6d8;padding:13px 16px;margin-bottom:24px;font-size:12px;color:#4f5047}.notice strong{color:var(--ink)}.section-title{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:30px 0 14px}.section-title h2{font-size:23px;letter-spacing:-.04em;margin:0}.section-title p{margin:0;color:var(--muted);font-size:11px;max-width:550px;text-align:right}.panel{background:var(--white);border:1px solid var(--line);padding:22px;margin-bottom:14px}.panel-head{display:flex;justify-content:space-between;align-items:start;gap:14px;margin-bottom:16px}.panel-head h3{font-size:16px;margin:0 0 3px}.panel-head p{font-size:11px;color:var(--muted);margin:0}.step{font:10px var(--mono);color:var(--olive);letter-spacing:.1em}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.upload-card{border:1px solid var(--line);background:#f6f3ed;padding:18px;min-width:0}.upload-card h4{margin:0 0 5px;font-size:14px}.upload-card p{font-size:11px;color:var(--muted);margin:0 0 13px}.file-input{width:100%;border:1px dashed #b8b1a4;background:var(--white);padding:12px;font-size:11px}.file-state{font:10px var(--mono);color:var(--muted);margin-top:9px;min-height:17px}.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 13px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font:9px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#64665d}.field select,.field input{width:100%;min-width:0;border:1px solid var(--line);background:#fff;padding:10px 11px;border-radius:2px;color:var(--ink);font-size:12px}.field select:focus,.field input:focus,.file-input:focus{outline:2px solid #9a9e7c;outline-offset:1px}.map-state{font-size:10px;color:var(--muted);margin-top:10px}
+.sign-grid,.balance-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sign-card{background:#f6f3ed;border:1px solid var(--line);padding:16px}.sign-card h4{font-size:12px;margin:0 0 5px}.sign-card p{font-size:10px;color:var(--muted);margin:0 0 11px}.sign-card select{width:100%;border:1px solid var(--line);padding:10px;background:white;font-size:12px}.balance-grid .panel{margin:0;background:#f6f3ed;padding:16px}.balance-grid .panel h4{margin:0 0 4px;font-size:12px}.balance-grid .panel p{margin:0 0 12px;color:var(--muted);font-size:10px}.balance-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:18px}.btn{border:1px solid var(--ink);background:var(--ink);color:white;padding:11px 16px;font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:2px}.btn:hover{background:#33372f}.btn.secondary{background:transparent;color:var(--ink)}.btn.secondary:hover{background:#e9e4da}.btn.accent{background:var(--copper);border-color:var(--copper);color:#191914}.btn:disabled{opacity:.42;cursor:not-allowed}.status-message{min-height:22px;color:var(--red);font-size:11px;margin-top:9px}.status-message.good{color:var(--green)}
+.result-panel{margin-top:30px}.result-panel[hidden]{display:none}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}.metric{background:#eee9df;border:1px solid var(--line);padding:13px 15px}.metric span{display:block;color:var(--muted);font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase}.metric strong{display:block;font-size:25px;letter-spacing:-.05em;margin-top:2px}.result-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 10px}.result-tools p{font-size:10px;color:var(--muted);margin:0}.table-wrap{overflow:auto;border:1px solid var(--line);background:#fff}table{width:100%;border-collapse:collapse;min-width:950px;font-size:11px}th,td{padding:11px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #e8e4dc}th{background:#eae5db;font:9px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#5c5e55;position:sticky;top:0}td{max-width:270px}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tag{display:inline-block;padding:3px 6px;border-radius:2px;background:#e7e4dc;color:#55574f;font:9px var(--mono);white-space:nowrap}.tag.alert{background:#f2e1d2;color:#774821}.tag.bad{background:#f0dcd8;color:#853f33}.tag.ok{background:#e0e9dd;color:#3e603d}.empty{padding:25px;text-align:center;color:var(--muted);font-size:11px}.balance-result{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.bridge{border:1px solid var(--line);background:#f7f4ee;padding:14px}.bridge h4{font-size:11px;margin:0 0 6px}.bridge p{font-size:10px;color:var(--muted);margin:0}.bridge strong{display:block;margin-top:7px;font:600 16px var(--mono)}.limits{border-top:1px solid var(--line);padding-top:20px;margin-top:35px;display:grid;grid-template-columns:1fr 1fr;gap:25px}.limits h3{font-size:14px;margin:0 0 7px}.limits p,.limits li{font-size:11px;color:var(--muted)}.limits ul{padding-left:18px;margin:5px 0}.footer{background:var(--deep);color:#d0cec4;padding:22px 0}.foot{display:flex;justify-content:space-between;gap:15px;font:9px var(--mono);letter-spacing:.06em}.foot a{color:#d5b18c}
+@media(max-width:780px){.hero-grid{grid-template-columns:1fr;gap:22px}.map-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.wrap{width:calc(100% - 26px)}.nav{gap:10px}.nav a{font-size:8px}.hero{padding:38px 0}.main{padding-top:20px}.upload-grid,.sign-grid,.balance-grid,.limits,.balance-result{grid-template-columns:1fr}.map-grid{grid-template-columns:1fr 1fr}.balance-fields{grid-template-columns:1fr}.section-title{display:block}.section-title p{text-align:left;margin-top:7px}.panel{padding:15px}.metrics{gap:7px}.metric{padding:10px}.metric strong{font-size:21px}.actions .btn{flex:1}.foot{flex-direction:column}}
+@media print{body{background:#fff;color:#000}.header,.hero,.control-panel,.notice,.limits,.footer,.result-tools .actions,.no-print{display:none!important}.wrap{width:100%;max-width:none}.main{padding:0}.result-panel{display:block!important;margin:0}.panel{border:0;padding:0}.table-wrap{overflow:visible;border:1px solid #aaa}table{min-width:0;font-size:8px}th,td{padding:5px;position:static}.metrics{grid-template-columns:repeat(4,1fr)}.metric{border:1px solid #aaa;background:#fff}.balance-result{break-inside:avoid}.result-panel h2{font-size:20px}.print-heading{display:block!important}}
+.print-heading{display:none}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="wrap head">
+    <a class="brand" href="/"><span class="mark"><span>C</span></span> CASEWEFT</a>
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="/">Product</a>
+      <a href="#inputs">Inputs</a>
+      <a href="#results">Results</a>
+      <a href="#boundaries">Boundaries</a>
+    </nav>
+  </div>
+</header>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">ACCOUNTS PAYABLE / SUPPLIER ACCOUNT REVIEW</div>
+      <h1>Reconcile the statement.<br><em>Keep every source row.</em></h1>
+      <p>Compare a supplier's statement with your accounts-payable ledger. Identify exact matches, unmatched entries, duplicate references, amount differences and records that need a human decision.</p>
+    </div>
+    <aside class="hero-note">
+      <b>FIRST-STAGE CONTROL / TWO EXPORTS</b>
+      <ul>
+        <li>Explicit field mapping on both files</li>
+        <li>Explicit debit/credit sign handling</li>
+        <li>Original CSV row references in every finding</li>
+        <li>No currency conversion or guessed allocation</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<main class="wrap main">
+  <div class="notice"><strong>Local processing:</strong> selected CSV files are read and analysed in this browser tab. This page does not upload files or send their contents to Caseweft. Use approved, authorized data only. It is a review aid, not an accounting system or a recovery determination.</div>
+
+  <section class="control-panel" id="inputs" aria-labelledby="inputs-title">
+    <div class="section-title">
+      <h2 id="inputs-title">01 / Load the two records</h2>
+      <p>CSV only. Maximum 10 MB and 50,000 data rows per file. Each source must include supplier, reference, transaction type, amount, currency and date.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h3>Source files</h3><p>Keep original exports unchanged. The tool records physical CSV line numbers, including header and blank lines.</p></div><span class="step">INPUT / 01</span></div>
+      <div class="upload-grid">
+        <div class="upload-card">
+          <h4>Supplier statement</h4>
+          <p>The statement entries to be checked.</p>
+          <input id="statementFile" class="file-input" type="file" accept=".csv,text/csv" aria-label="Supplier statement CSV">
+          <div id="statementFileState" class="file-state" aria-live="polite">No file loaded.</div>
+        </div>
+        <div class="upload-card">
+          <h4>Buyer AP ledger</h4>
+          <p>Your corresponding accounts-payable entries.</p>
+          <input id="ledgerFile" class="file-input" type="file" accept=".csv,text/csv" aria-label="Buyer AP ledger CSV">
+          <div id="ledgerFileState" class="file-state" aria-live="polite">No file loaded.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h3>Map the source columns</h3><p>Suggested mappings are convenience only. Confirm every field against the export's meaning.</p></div><span class="step">INPUT / 02</span></div>
+      <div class="upload-grid">
+        <div class="upload-card">
+          <h4>Statement columns</h4>
+          <div id="statementMapping" class="map-grid"><p class="map-state">Load a supplier statement CSV to map its columns.</p></div>
+        </div>
+        <div class="upload-card">
+          <h4>Ledger columns</h4>
+          <div id="ledgerMapping" class="map-grid"><p class="map-state">Load an AP ledger CSV to map its columns.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h3>Confirm sign conventions</h3><p>Choose whether to keep or invert each file's signed amounts. No debit/credit convention is inferred.</p></div><span class="step">INPUT / 03</span></div>
+      <div class="sign-grid">
+        <div class="sign-card">
+          <h4>Supplier statement amounts</h4>
+          <p>Use the sign shown in the statement, or invert all statement amounts before comparison.</p>
+          <select id="statementSign" aria-label="Supplier statement sign handling">
+            <option value="">Choose the statement sign convention</option>
+            <option value="1">Keep reported signs</option>
+            <option value="-1">Invert all statement signs</option>
+          </select>
+        </div>
+        <div class="sign-card">
+          <h4>AP ledger amounts</h4>
+          <p>Use the sign shown in the ledger, or invert all ledger amounts before comparison.</p>
+          <select id="ledgerSign" aria-label="AP ledger sign handling">
+            <option value="">Choose the AP ledger sign convention</option>
+            <option value="1">Keep reported signs</option>
+            <option value="-1">Invert all ledger signs</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h3>Optional balance bridge</h3><p>Provide both opening and closing balances, and an explicit currency, for either source. Leave the fields blank to skip that bridge.</p></div><span class="step">INPUT / 04</span></div>
+      <div class="balance-grid">
+        <div class="panel">
+          <h4>Supplier statement balance</h4>
+          <p>Expected closing = opening balance + signed transaction movement.</p>
+          <div class="balance-fields">
+            <div class="field"><label for="statementOpening">Opening balance</label><input id="statementOpening" inputmode="decimal" placeholder="e.g. 1000.00"></div>
+            <div class="field"><label for="statementClosing">Closing balance</label><input id="statementClosing" inputmode="decimal" placeholder="e.g. 1250.00"></div>
+            <div class="field"><label for="statementBalanceCurrency">Currency</label><input id="statementBalanceCurrency" maxlength="3" placeholder="USD"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h4>AP ledger balance</h4>
+          <p>Use the ledger's own confirmed sign convention. This is not a cross-system currency conversion.</p>
+          <div class="balance-fields">
+            <div class="field"><label for="ledgerOpening">Opening balance</label><input id="ledgerOpening" inputmode="decimal" placeholder="e.g. 1000.00"></div>
+            <div class="field"><label for="ledgerClosing">Closing balance</label><input id="ledgerClosing" inputmode="decimal" placeholder="e.g. 1250.00"></div>
+            <div class="field"><label for="ledgerBalanceCurrency">Currency</label><input id="ledgerBalanceCurrency" maxlength="3" placeholder="USD"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="runReview" class="btn accent" type="button">Run reconciliation</button>
+      <button id="loadSample" class="btn secondary" type="button">Load synthetic example</button>
+      <button id="clearAll" class="btn secondary" type="button">Clear workspace</button>
+    </div>
+    <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="results" class="result-panel" hidden aria-labelledby="results-title">
+    <div class="print-heading">
+      <h1>Caseweft / Supplier Statement Reconciliation</h1>
+      <p>Generated from the current browser session. Findings are review candidates, not accounting conclusions.</p>
+    </div>
+    <div class="section-title">
+      <h2 id="results-title">02 / Reconciliation results</h2>
+      <p>Amounts are shown by transaction and currency. No grand total is calculated across currencies.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h3>Review summary</h3><p id="resultContext">No result context.</p></div><span class="step">OUTPUT / 01</span></div>
+      <div class="metrics">
+        <div class="metric"><span>Statement rows</span><strong id="statementCount">0</strong></div>
+        <div class="metric"><span>Ledger rows</span><strong id="ledgerCount">0</strong></div>
+        <div class="metric"><span>Findings</span><strong id="findingCount">0</strong></div>
+        <div class="metric"><span>Exact matches</span><strong id="matchedCount">0</strong></div>
+      </div>
+      <div id="balanceResults" class="balance-result" aria-live="polite"></div>
+      <div class="result-tools">
+        <p id="currencyNote">No totals across currencies are calculated.</p>
+        <div class="actions no-print">
+          <button id="exportCsv" class="btn accent" type="button" disabled>Export findings CSV</button>
+          <button id="printReport" class="btn secondary" type="button">Print review report</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="no-print">Statement-to-ledger reconciliation findings. Source row numbers refer to physical CSV lines.</caption>
+          <thead><tr>
+            <th scope="col">Finding</th>
+            <th scope="col">Supplier</th>
+            <th scope="col">Reference</th>
+            <th scope="col">Statement</th>
+            <th scope="col">AP ledger</th>
+            <th scope="col">Difference</th>
+            <th scope="col">Source rows</th>
+            <th scope="col">Review explanation</th>
+          </tr></thead>
+          <tbody id="findingRows"><tr><td colspan="8" class="empty">Run the reconciliation to populate the review register.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="notice">An unmatched record may reflect timing, scope, a reference difference, an unposted transaction or a data-quality issue. A payment-like or credit-like entry is a prompt for review—not proof that cash is due or that a credit was missed.</div>
+    </div>
+  </section>
+
+  <section id="boundaries" class="limits">
+    <div>
+      <h3>What this first-stage tool does</h3>
+      <ul>
+        <li>Exact supplier and reference grouping; no fuzzy or automatic matching.</li>
+        <li>Compares transaction type, signed amount and currency where the required fields are valid.</li>
+        <li>Flags duplicate references, possible alternate references, statement-only and ledger-only entries.</li>
+        <li>Preserves source-row references and offers a findings CSV and printable report.</li>
+        <li>Optionally checks opening-to-closing balance movement for one selected currency per source.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What it does not do</h3>
+      <ul>
+        <li>No invoice-register, separate payment-export or separate credit-note allocation in this first version.</li>
+        <li>No currency conversion, sign inference, split allocation, fuzzy linking or inferred opening balances.</li>
+        <li>No ERP connection, cloud workspace, file upload, write-back, payment approval or supplier contact.</li>
+        <li>No finding is labelled a loss, overpayment, liability or recovered amount.</li>
+        <li>No accuracy, savings, customer or production-security claim is made from synthetic examples.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer class="footer"><div class="wrap foot"><span>CASEWEFT / EVIDENCE BEFORE CONCLUSION</span><span><a href="/">Return to product overview</a></span></div></footer>
+
+<script src="./statement-reconciliation-core.js"></script>
+<script>
+(function () {
+  "use strict";
+  const core = window.CaseweftStatementCore;
+  const fields = [
+    { key: "supplier", label: "Supplier", aliases: ["supplier", "supplier_name", "vendor", "vendor_name", "account_name"] },
+    { key: "reference", label: "Reference", aliases: ["reference", "transaction_reference", "transaction_ref", "document_reference", "document_no", "invoice_number", "invoice_no", "transaction_id", "entry_reference"] },
+    { key: "type", label: "Transaction type", aliases: ["type", "transaction_type", "document_type", "entry_type", "transaction"] },
+    { key: "amount", label: "Signed amount", aliases: ["amount", "signed_amount", "transaction_amount", "gross_amount", "debit_credit_amount", "net_amount", "value"] },
+    { key: "currency", label: "Currency", aliases: ["currency", "currency_code", "ccy"] },
+    { key: "date", label: "Transaction date", aliases: ["date", "transaction_date", "document_date", "posting_date", "value_date"] }
+  ];
+  const state = {
+    statement: { rows: null, headers: [], mapping: {}, name: "" },
+    ledger: { rows: null, headers: [], mapping: {}, name: "" },
+    findings: null,
+    output: null
+  };
+
+  function byId(id) { return document.getElementById(id); }
+  function setMessage(message, good) {
+    const node = byId("statusMessage");
+    node.textContent = message || "";
+    node.className = good ? "status-message good" : "status-message";
+  }
+  function suggestMapping(headers) {
+    const mapping = {};
+    fields.forEach(function (field) {
+      const normalized = field.aliases.map(function (alias) {
+        return alias.toLowerCase().replace(/[\s.-]+/g, "_");
+      });
+      const match = headers.find(function (header) {
+        return normalized.indexOf(header) >= 0;
+      });
+      mapping[field.key] = match || "";
+    });
+    return mapping;
+  }
+  function createMapping(side) {
+    const target = byId(side + "Mapping");
+    const source = state[side];
+    target.replaceChildren();
+    if (!source.rows) {
+      const message = document.createElement("p");
+      message.className = "map-state";
+      message.textContent = "Load a " + (side === "statement" ? "supplier statement" : "AP ledger") + " CSV to map its columns.";
+      target.appendChild(message);
+      return;
+    }
+    fields.forEach(function (field) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "field";
+      const label = document.createElement("label");
+      const select = document.createElement("select");
+      const id = side + "Map_" + field.key;
+      label.htmlFor = id;
+      label.textContent = field.label;
+      select.id = id;
+      select.dataset.field = field.key;
+      const empty = document.createElement("option");
+      empty.value = "";
+      empty.textContent = "Choose a column";
+      select.appendChild(empty);
+      source.headers.forEach(function (header) {
+        const option = document.createElement("option");
+        option.value = header;
+        option.textContent = header;
+        select.appendChild(option);
+      });
+      select.value = source.mapping[field.key] || "";
+      select.addEventListener("change", function () {
+        source.mapping[field.key] = select.value;
+      });
+      wrapper.appendChild(label);
+      wrapper.appendChild(select);
+      target.appendChild(wrapper);
+    });
+    const status = document.createElement("p");
+    status.className = "map-state";
+    status.textContent = "Confirm the six mappings before running the review. Suggested values are not verified.";
+    target.appendChild(status);
+  }
+  function loadText(side, text, name) {
+    const rows = core.parseCSV(text);
+    if (!Array.isArray(rows.headers) || !rows.headers.length) throw new Error("The " + side + " CSV must contain a valid header row.");
+    state[side].rows = rows;
+    state[side].headers = rows.headers;
+    state[side].mapping = suggestMapping(rows.headers);
+    state[side].name = name || (side + ".csv");
+    byId(side + "FileState").textContent = state[side].name + " · " + rows.length.toLocaleString() + " data rows · " + rows.headers.length + " columns";
+    createMapping(side);
+  }
+  function readFile(side, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    setMessage("", false);
+    state[side] = { rows: null, headers: [], mapping: {}, name: "" };
+    state.findings = null;
+    state.output = null;
+    byId("results").hidden = true;
+    byId("exportCsv").disabled = true;
+    byId(side + "FileState").textContent = "Reading " + file.name + "…";
+    createMapping(side);
+    if (file.size > 10 * 1024 * 1024) {
+      input.value = "";
+      byId(side + "FileState").textContent = "Rejected: file exceeds 10 MB.";
+      setMessage("The selected file exceeds the 10 MB limit.");
+      return;
+    }
+    file.text().then(function (text) {
+      loadText(side, text, file.name);
+      setMessage(side === "statement" ? "Supplier statement loaded. Confirm its field mapping." : "AP ledger loaded. Confirm its field mapping.", true);
+    }).catch(function (error) {
+      state[side] = { rows: null, headers: [], mapping: {}, name: "" };
+      byId(side + "FileState").textContent = "File rejected: " + (error && error.message ? error.message : "could not be parsed.");
+      createMapping(side);
+      setMessage(error && error.message ? error.message : "Could not read the selected file.");
+    });
+  }
+  function selectedMapping(side) {
+    const mapping = {};
+    fields.forEach(function (field) {
+      const select = byId(side + "Map_" + field.key);
+      mapping[field.key] = select ? select.value : "";
+    });
+    state[side].mapping = mapping;
+    return mapping;
+  }
+  function balanceConfig(prefix) {
+    const opening = byId(prefix + "Opening").value.trim();
+    const closing = byId(prefix + "Closing").value.trim();
+    const currency = byId(prefix + "BalanceCurrency").value.trim().toUpperCase();
+    if (!opening && !closing && !currency) return null;
+    return { opening: opening, closing: closing, currency: currency };
+  }
+  function formattedAmount(value, currency) {
+    if (value == null || !Number.isFinite(Number(value))) return "—";
+    const amount = Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return currency ? currency + " " + amount : amount;
+  }
+  function appendCell(row, value, className) {
+    const cell = document.createElement("td");
+    cell.textContent = value == null || value === "" ? "—" : String(value);
+    if (className) cell.className = className;
+    row.appendChild(cell);
+    return cell;
+  }
+  function tagClass(status) {
+    if (status === "matched") return "tag ok";
+    if (status === "amount_mismatch" || status === "currency_mismatch" || status === "transaction_type_mismatch") return "tag alert";
+    if (status === "duplicate_candidate" || status === "unresolved_record") return "tag bad";
+    return "tag";
+  }
+  function renderFindings(findings) {
+    const body = byId("findingRows");
+    body.replaceChildren();
+    if (!findings.length) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 8;
+      cell.className = "empty";
+      cell.textContent = "No findings were produced.";
+      row.appendChild(cell);
+      body.appendChild(row);
+      return;
+    }
+    findings.forEach(function (finding) {
+      const row = document.createElement("tr");
+      const status = document.createElement("td");
+      const label = document.createElement("span");
+      label.className = tagClass(finding.status);
+      label.textContent = finding.label;
+      status.appendChild(label);
+      row.appendChild(status);
+      appendCell(row, finding.supplier);
+      appendCell(row, finding.reference);
+      appendCell(row, finding.statementAmount == null ? "" : formattedAmount(finding.statementAmount, finding.currency));
+      appendCell(row, finding.ledgerAmount == null ? "" : formattedAmount(finding.ledgerAmount, finding.currency));
+      appendCell(row, finding.difference == null ? "" : formattedAmount(finding.difference, finding.currency), "num");
+      appendCell(row, "Statement: " + (finding.statementRows.join(", ") || "—") + " | Ledger: " + (finding.ledgerRows.join(", ") || "—"));
+      appendCell(row, finding.details);
+      body.appendChild(row);
+    });
+  }
+  function renderBridge(container, bridge) {
+    const card = document.createElement("div");
+    card.className = "bridge";
+    const heading = document.createElement("h4");
+    const detail = document.createElement("p");
+    const result = document.createElement("strong");
+    if (!bridge) {
+      heading.textContent = "Balance bridge";
+      detail.textContent = "No opening and closing balances supplied.";
+      result.textContent = "Not requested";
+      card.appendChild(heading);
+      card.appendChild(detail);
+      card.appendChild(result);
+      container.appendChild(card);
+      return;
+    }
+    heading.textContent = bridge.side === "statement" ? "Supplier statement balance bridge" : "AP ledger balance bridge";
+    let statusText = "Not requested.";
+    let movementText = "";
+    if (bridge.status === "balanced") {
+      statusText = "Balanced";
+      movementText = "Closing variance: " + formattedAmount(bridge.variance, bridge.currency);
+    } else if (bridge.status === "mismatch") {
+      statusText = "Balance difference";
+      movementText = "Closing variance: " + formattedAmount(bridge.variance, bridge.currency);
+    } else if (bridge.status === "withheld" || bridge.status === "incomplete") {
+      statusText = bridge.status === "withheld" ? "Withheld" : "Incomplete";
+      movementText = bridge.reason;
+    }
+    if (bridge.excludedRows > 0) {
+      movementText += " " + bridge.excludedRows + " other-currency row(s) excluded from this selected-currency bridge.";
+    }
+    detail.textContent = movementText || "No opening and closing balances supplied.";
+    result.textContent = statusText;
+    card.appendChild(heading);
+    card.appendChild(detail);
+    card.appendChild(result);
+    container.appendChild(card);
+  }
+  function renderResult(output) {
+    state.output = output;
+    state.findings = output.findings;
+    byId("statementCount").textContent = output.summary.statementRows.toLocaleString();
+    byId("ledgerCount").textContent = output.summary.ledgerRows.toLocaleString();
+    byId("findingCount").textContent = output.summary.findingCount.toLocaleString();
+    byId("matchedCount").textContent = output.summary.counts.matched.toLocaleString();
+    byId("resultContext").textContent = state.statement.name + " versus " + state.ledger.name;
+    const currencies = output.summary.currencies;
+    byId("currencyNote").textContent = currencies.length > 1
+      ? "Multiple currencies detected (" + currencies.join(", ") + "). Amounts are shown by row; they are not added together."
+      : currencies.length === 1
+        ? "One currency detected: " + currencies[0] + ". No cross-currency conversion is performed."
+        : "Currency could not be established for the loaded rows.";
+    const bridge = byId("balanceResults");
+    bridge.replaceChildren();
+    renderBridge(bridge, output.balanceBridge.statement);
+    renderBridge(bridge, output.balanceBridge.ledger);
+    renderFindings(output.findings);
+    byId("results").hidden = false;
+    byId("exportCsv").disabled = false;
+  }
+  function run() {
+    try {
+      if (!state.statement.rows || !state.ledger.rows) {
+        throw new Error("Load both a supplier statement and an AP ledger CSV.");
+      }
+      const statementSign = byId("statementSign").value;
+      const ledgerSign = byId("ledgerSign").value;
+      if (!statementSign || !ledgerSign) {
+        throw new Error("Choose the sign convention for both files. Do not assume the debit/credit direction.");
+      }
+      const output = core.analyze({
+        statementRows: state.statement.rows,
+        ledgerRows: state.ledger.rows,
+        statementMapping: selectedMapping("statement"),
+        ledgerMapping: selectedMapping("ledger"),
+        statementSign: Number(statementSign),
+        ledgerSign: Number(ledgerSign),
+        statementBalance: balanceConfig("statement"),
+        ledgerBalance: balanceConfig("ledger")
+      });
+      renderResult(output);
+      setMessage("Review completed. Inspect unresolved rows and source references before drawing conclusions.", true);
+      byId("results").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      setMessage(error && error.message ? error.message : "The reconciliation could not be completed.");
+    }
+  }
+  function downloadCsv() {
+    if (!state.findings) return;
+    const csv = core.toCSV(state.findings);
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "caseweft-statement-reconciliation-findings.csv";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+  function clearWorkspace() {
+    ["statementFile", "ledgerFile"].forEach(function (id) { byId(id).value = ""; });
+    ["statementOpening", "statementClosing", "statementBalanceCurrency", "ledgerOpening", "ledgerClosing", "ledgerBalanceCurrency"].forEach(function (id) { byId(id).value = ""; });
+    byId("statementSign").value = "";
+    byId("ledgerSign").value = "";
+    ["statement", "ledger"].forEach(function (side) {
+      state[side] = { rows: null, headers: [], mapping: {}, name: "" };
+      byId(side + "FileState").textContent = "No file loaded.";
+      createMapping(side);
+    });
+    state.findings = null;
+    state.output = null;
+    byId("results").hidden = true;
+    byId("exportCsv").disabled = true;
+    setMessage("Workspace cleared. No source files are retained by this page.", true);
+  }
+  function loadSample() {
+    const statement = [
+      "supplier,reference,type,amount,currency,date",
+      "Acme Components,INV-1001,invoice,1250.00,USD,2026-10-31",
+      "Acme Components,PAY-1002,payment,-1250.00,USD,2026-10-31",
+      "Acme Components,CN-1003,credit note,-50.00,USD,2026-10-31",
+      "Beta Materials,INV-2001,invoice,780.00,EUR,2026-10-30",
+      "Delta Parts,STMT-ALT-7001,invoice,300.00,USD,2026-10-29",
+      "Duplicate Supplier,INV-5001,invoice,100.00,USD,2026-10-28",
+      "Duplicate Supplier,INV-5001,invoice,100.00,USD,2026-10-28"
+    ].join("\n");
+    const ledger = [
+      "supplier,reference,type,amount,currency,date",
+      "Acme Components,INV-1001,invoice,1250.00,USD,2026-10-31",
+      "Acme Components,PAY-1002,payment,-1200.00,USD,2026-10-31",
+      "Epsilon Trading,PAY-4001,payment,-225.00,USD,2026-10-28",
+      "Delta Parts,AP-ALT-7001,invoice,300.00,USD,2026-10-29"
+    ].join("\n");
+    try {
+      loadText("statement", statement, "synthetic-supplier-statement.csv");
+      loadText("ledger", ledger, "synthetic-ap-ledger.csv");
+      byId("statementSign").value = "1";
+      byId("ledgerSign").value = "1";
+      byId("statementFile").value = "";
+      byId("ledgerFile").value = "";
+      setMessage("Synthetic example loaded. It contains illustrative matches, differences, unmatched entries, an alternate-reference candidate and a duplicate reference.", true);
+      run();
+    } catch (error) {
+      setMessage(error && error.message ? error.message : "The synthetic example could not be loaded.");
+    }
+  }
+
+  byId("statementFile").addEventListener("change", function () { readFile("statement", this); });
+  byId("ledgerFile").addEventListener("change", function () { readFile("ledger", this); });
+  byId("runReview").addEventListener("click", run);
+  byId("loadSample").addEventListener("click", loadSample);
+  byId("clearAll").addEventListener("click", clearWorkspace);
+  byId("exportCsv").addEventListener("click", downloadCsv);
+  byId("printReport").addEventListener("click", function () { if (state.output) window.print(); });
+  if (!core) {
+    setMessage("The reconciliation engine could not be loaded. Refresh the page or inspect the deployment files.");
+    byId("runReview").disabled = true;
+  }
+})();
+</script>
+</body>
+</html>

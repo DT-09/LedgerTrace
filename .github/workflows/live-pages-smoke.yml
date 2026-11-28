@@ -74,9 +74,24 @@ jobs:
           set -euo pipefail
           sitemap="$(curl --connect-timeout 10 --max-time 20 -fsSL 'https://ledgertrace.pages.dev/sitemap.xml')"
           [[ "$sitemap" == *"https://ledgertrace.pages.dev/workbench.html"* ]]
+          [[ "$sitemap" == *"https://ledgertrace.pages.dev/statement-reconciliation.html"* ]]
           [[ "$sitemap" != *"supplier-statement-reconciliation.html"* ]]
           [[ "$sitemap" != *"duplicate-supplier-payment-investigation.html"* ]]
           echo "Sitemap lists the current product and workbench only."
+
+      - name: Verify supplier statement review release asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          page="$(curl --connect-timeout 10 --max-time 20 -fsSL 'https://ledgertrace.pages.dev/statement-reconciliation.html')"
+          core="$(curl --connect-timeout 10 --max-time 20 -fsSL 'https://ledgertrace.pages.dev/statement-reconciliation-core.js')"
+          [[ "$page" == *"Supplier Statement Reconciliation | Caseweft"* ]]
+          [[ "$page" == *'statement-reconciliation-core.js'* ]]
+          [[ "$page" == *'id="statementSign"'* && "$page" == *'id="ledgerSign"'* ]]
+          [[ "$core" == *"CaseweftStatementCore"* ]]
+          [[ "$core" == *"possible_reference_mismatch"* ]]
+          [[ "$core" == *"duplicate_candidate"* ]]
+          echo "Supplier statement review page and reconciliation engine are reachable."
 
       - name: Verify inquiry API health and origin protection
         shell: bash
