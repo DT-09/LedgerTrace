@@ -12,7 +12,9 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function rateLimit(request, db) {
   const ip = request.headers.get("CF-Connecting-IP");
-  if (!ip) return true;
+  // Pages should supply this header. Do not silently disable abuse controls
+  // if the request reaches the function without a trusted client identity.
+  if (!ip) return null;
 
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
   const hash = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
@@ -58,6 +60,10 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: "Inquiry payload is not valid JSON." }, 400);
   }
 
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return json({ ok: false, error: "Inquiry payload must be a JSON object." }, 400);
+  }
+
   // Honeypot: return a generic acceptance response without storing bot submissions.
   if (clean(payload.website, 200)) return json({ ok: true }, 202);
 
@@ -79,7 +85,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    if (!(await rateLimit(request, env.DB))) {
+    const limit = await rateLimit(request, env.DB);
+    if (limit === null) {
+      return json({ ok: false, code: "CLIENT_IDENTITY_UNAVAILABLE", error: "The inquiry service could not verify the client connection. Try again later." }, 503);
+    }
+    if (!limit) {
       return json({ ok: false, error: "Too many inquiries from this connection. Try again later." }, 429);
     }
 
