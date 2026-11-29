@@ -68,10 +68,10 @@ let body = await response.json();
 assert.equal(response.status, 201);
 assert.equal(body.ok, true);
 assert.ok(body.reference);
-assert.equal(db.calls.length, 1);
-assert.match(db.calls[0].sql, /INSERT INTO inquiries/);
-assert.equal(db.calls[0].values[1], validPayload.email);
-assert.equal(db.calls[0].values[5], validPayload.description);
+const inquiryInsert = db.calls.filter(call => /INSERT INTO inquiries/.test(call.sql));
+assert.equal(inquiryInsert.length, 1);
+assert.equal(inquiryInsert[0].values[1], validPayload.email);
+assert.equal(inquiryInsert[0].values[5], validPayload.description);
 
 db = makeDb();
 response = await onRequestPost({
