@@ -30,6 +30,7 @@ function makeRequest(payload = validPayload, overrides = {}) {
     headers: {
       Origin: "https://ledgertrace.pages.dev",
       "Content-Type": "application/json",
+      "CF-Connecting-IP": "203.0.113.20",
       ...overrides.headers
     },
     body: overrides.body ?? JSON.stringify(payload)
@@ -124,3 +125,22 @@ response = await onRequestPost({ request: makeRequest(), env: { DB: db } });
 assert.equal(response.status, 500);
 
 console.log("Inquiry API tests passed: storage, origin validation, field validation, honeypot, missing binding, content type, payload limit, rate limiting and database failure.");
+
+
+for (const invalidPayload of ["null", "[]", '"text"']) {
+  db = makeDb();
+  response = await onRequestPost({
+    request: makeRequest(validPayload, { body: invalidPayload }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 400, "non-object JSON payloads must be rejected");
+  assert.equal(db.calls.length, 0, "invalid payloads must not touch the database");
+}
+
+db = makeDb();
+response = await onRequestPost({
+  request: makeRequest(validPayload, { headers: { "CF-Connecting-IP": "" } }),
+  env: { DB: db }
+});
+assert.equal(response.status, 503, "missing trusted client identity must fail closed");
+assert.equal(db.calls.length, 0, "rate limiting must not be bypassed when client identity is missing");
