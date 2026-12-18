@@ -1,4 +1,4 @@
-# Caseweft — Product Charter
+# LedgerTrace — Product Charter
 
 **Category:** AP exception evidence control.  
 **Primary buyer:** AP Manager, P2P Process Owner or Financial Controller at a distributor, wholesaler or manufacturer.  
@@ -8,7 +8,7 @@
 
 **Turn the invoice hold into a reviewable case.**
 
-Caseweft compares supported invoice lines with approved purchase orders and goods-receipt quantities, then preserves the compared values, source rows, triggered rules, data-quality conflicts and unresolved questions. Supported payment, supplier-credit and PO-amendment records can extend the evidence chain when supplied and correctly linked.
+LedgerTrace compares supported invoice lines with approved purchase orders and goods-receipt quantities, then preserves the compared values, source rows, triggered rules, data-quality conflicts and unresolved questions. Supported payment, supplier-credit and PO-amendment records can extend the evidence chain when supplied and correctly linked.
 
 It is a second-pass evidence workbench. It is not an ERP, invoice-capture suite, payment system, autonomous auditor or fraud-verdict engine.
 
