@@ -1,10 +1,10 @@
-# Caseweft
+# LedgerTrace
 
-**AP exception evidence control.** Caseweft is a local-first workbench for finance teams that need to reconstruct and document parked supplier-invoice exceptions from supported exports.
+**AP exception evidence control.** LedgerTrace is a local-first workbench for finance teams that need to reconstruct and document parked supplier-invoice exceptions from supported exports.
 
 ## Product position
 
-Caseweft is a vendor-neutral second-pass evidence workbench—not an ERP, invoice-capture suite, payment platform or autonomous auditor. Its narrow job is to turn fragmented invoice, approved-PO and goods-receipt exports into reviewable exception cases. Supported optional payment, supplier-credit and PO-amendment records can extend the evidence chain.
+LedgerTrace is a vendor-neutral second-pass evidence workbench—not an ERP, invoice-capture suite, payment platform or autonomous auditor. Its narrow job is to turn fragmented invoice, approved-PO and goods-receipt exports into reviewable exception cases. Supported optional payment, supplier-credit and PO-amendment records can extend the evidence chain.
 
 The buyer is an AP Manager, P2P process owner or Financial Controller at a distributor, wholesaler or manufacturer with a recurring PO-backed exception queue and usable line-level exports.
 
@@ -28,7 +28,7 @@ The recurring product direction is a monthly AP exception-control workspace. **T
 
 ## Data handling
 
-Selected CSVs are parsed and processed in the browser tab. The inquiry API stores contact and scope metadata only; it does not accept accounting files. An optional cycle archive contains findings, compared values, source-row references and reviewer notes—not the original CSV files—and is encrypted in the browser with AES-256-GCM using a passphrase-derived key before download. The archive is not uploaded to Caseweft. A lost passphrase cannot be recovered. This describes application behaviour; it is not a security certification or a claim that the browser makes no network requests.
+Selected CSVs are parsed and processed in the browser tab. The inquiry API stores contact and scope metadata only; it does not accept accounting files. An optional cycle archive contains findings, compared values, source-row references and reviewer notes—not the original CSV files—and is encrypted in the browser with AES-256-GCM using a passphrase-derived key before download. The archive is not uploaded to LedgerTrace. A lost passphrase cannot be recovered. This describes application behaviour; it is not a security certification or a claim that the browser makes no network requests.
 
 Do not send accounting files through the inquiry form, ordinary email or WhatsApp. An approved transfer method, written scope and appropriate data-processing terms are required before confidential buyer records are accepted.
 
@@ -48,4 +48,4 @@ node tests/check-inline-scripts.js
 
 ## Name and legal status
 
-Caseweft is a working product name. Trademark, company-name, domain and legal clearance have not been established.
+LedgerTrace is a working product name. Trademark, company-name, domain and legal clearance have not been established.
