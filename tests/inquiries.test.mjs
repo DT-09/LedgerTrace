@@ -30,6 +30,7 @@ function makeRequest(payload = validPayload, overrides = {}) {
     headers: {
       Origin: "https://ledgertrace.pages.dev",
       "Content-Type": "application/json",
+      "CF-Connecting-IP": "203.0.113.20",
       ...overrides.headers
     },
     body: overrides.body ?? JSON.stringify(payload)
@@ -67,10 +68,10 @@ let body = await response.json();
 assert.equal(response.status, 201);
 assert.equal(body.ok, true);
 assert.ok(body.reference);
-assert.equal(db.calls.length, 1);
-assert.match(db.calls[0].sql, /INSERT INTO inquiries/);
-assert.equal(db.calls[0].values[1], validPayload.email);
-assert.equal(db.calls[0].values[5], validPayload.description);
+const inquiryInsert = db.calls.filter(call => /INSERT INTO inquiries/.test(call.sql));
+assert.equal(inquiryInsert.length, 1);
+assert.equal(inquiryInsert[0].values[1], validPayload.email);
+assert.equal(inquiryInsert[0].values[5], validPayload.description);
 
 db = makeDb();
 response = await onRequestPost({
@@ -124,3 +125,22 @@ response = await onRequestPost({ request: makeRequest(), env: { DB: db } });
 assert.equal(response.status, 500);
 
 console.log("Inquiry API tests passed: storage, origin validation, field validation, honeypot, missing binding, content type, payload limit, rate limiting and database failure.");
+
+
+for (const invalidPayload of ["null", "[]", '"text"']) {
+  db = makeDb();
+  response = await onRequestPost({
+    request: makeRequest(validPayload, { body: invalidPayload }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 400, "non-object JSON payloads must be rejected");
+  assert.equal(db.calls.length, 0, "invalid payloads must not touch the database");
+}
+
+db = makeDb();
+response = await onRequestPost({
+  request: makeRequest(validPayload, { headers: { "CF-Connecting-IP": "" } }),
+  env: { DB: db }
+});
+assert.equal(response.status, 503, "missing trusted client identity must fail closed");
+assert.equal(db.calls.length, 0, "rate limiting must not be bypassed when client identity is missing");
